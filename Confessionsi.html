@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valentine · 176 Hujan Hati + Lagu</title>
+  
+  <!-- Bootstrap 5 + Icons & Fonts -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #fff0f3 0%, #ffe4ec 100%);
+      font-family: 'Quicksand', sans-serif;
+      min-height: 100vh;
+      padding: 1rem 0 2rem 0;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* HUJAN HATI */
+    .rain-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .heart-rain {
+      position: absolute;
+      font-size: 1.2rem;
+      opacity: 0.5;
+      color: #ff99bb;
+      animation: fall linear infinite;
+      user-select: none;
+      filter: drop-shadow(0 4px 6px rgba(255, 80, 130, 0.2));
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-20vh) rotate(0deg); opacity: 0.4; }
+      80% { opacity: 0.6; }
+      100% { transform: translateY(120vh) rotate(360deg); opacity: 0; }
+    }
+
+    .content-wrapper {
+      position: relative;
+      z-index: 10;
+    }
+
+    .elegant-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: 4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #b23b5e, #d44e7a, #ff8eb5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 8px 24px rgba(219, 27, 96, 0.25);
+      animation: softGlow 4s infinite alternate;
+      letter-spacing: 2px;
+      margin-bottom: 0.2rem;
+      line-height: 1.2;
+    }
+
+    @keyframes softGlow {
+      0% { text-shadow: 0 4px 18px rgba(219, 27, 96, 0.2); }
+      100% { text-shadow: 0 12px 32px rgba(255, 64, 129, 0.5); }
+    }
+
+    .heart-float {
+      display: inline-block;
+      animation: float 2.5s infinite;
+      font-size: 2.5rem;
+      filter: drop-shadow(0 4px 8px #ffb0c3);
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+      100% { transform: translateY(0); }
+    }
+
+    .poetic-sub {
+      font-size: 1.4rem;
+      font-weight: 400;
+      color: #9f4d6c;
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(4px);
+      padding: 0.5rem 1.8rem;
+      border-radius: 60px;
+      display: inline-block;
+      border: 1px solid #ffd0dc;
+      box-shadow: 0 6px 14px rgba(210, 70, 120, 0.15);
+      font-style: italic;
+      margin-top: 0.5rem;
+    }
+
+    .valentine-card {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(4px);
+      border: 2px solid rgba(255, 240, 245, 0.9);
+      border-left: 6px solid #ff85a8;
+      border-radius: 28px 18px 18px 28px;
+      transition: all 0.35s cubic-bezier(0.15, 0.75, 0.45, 1);
+      cursor: pointer;
+      box-shadow: 0 12px 22px -8px rgba(200, 50, 100, 0.2);
+      overflow: hidden;
+      position: relative;
+      z-index: 20;
+    }
+
+    .valentine-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      border-left-color: #d42b6e;
+      box-shadow: 0 28px 34px -12px rgba(190, 30, 80, 0.35);
+      background: white;
+    }
+
+    .card-header-custom {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge-from {
+      background: #ffe2eb;
+      color: #b13e64;
+      font-weight: 600;
+      padding: 4px 14px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      border: 1px solid #ffb3c6;
+    }
+
+    .message-preview {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #3f2d36;
+      background: #fff9fb;
+      padding: 12px 14px;
+      border-radius: 24px 24px 24px 8px;
+      margin: 12px 0 4px 0;
+      border: 1px dashed #ffb8c9;
+    }
+
+    /* POPUP MODAL with MUSIC PLAYER */
+    .popup-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.2);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 1rem;
+    }
+
+    .popup-card {
+      max-width: 520px;
+      width: 100%;
+      background: #fffbfd;
+      border-radius: 48px 24px 48px 24px;
+      padding: 2rem 2rem;
+      box-shadow: 0 40px 60px rgba(170, 30, 80, 0.4);
+      border: 3px solid white;
+      position: relative;
+      animation: zoomIn 0.25s ease;
+    }
+
+    @keyframes zoomIn {
+      0% { opacity: 0; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .popup-close {
+      position: absolute;
+      top: 16px; right: 20px;
+      font-size: 2.4rem;
+      cursor: pointer;
+      color: #b5496b;
+      transition: 0.2s;
+      line-height: 1;
+      z-index: 10;
+    }
+    .popup-close:hover {
+      color: #7f2b46;
+      transform: scale(1.2);
+    }
+
+    .popup-to {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #b13e5f;
+      word-break: break-word;
+      font-family: 'Dancing Script', cursive;
+      padding-right: 30px;
+    }
+
+    .popup-from {
+      font-size: 1.1rem;
+      background: #ffdee8;
+      display: inline-block;
+      padding: 0.3rem 1.5rem;
+      border-radius: 30px;
+      color: #8f3853;
+    }
+
+    .popup-message {
+      background: #fff0f3;
+      padding: 1.5rem;
+      border-radius: 30px 10px 30px 10px;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #2c1f25;
+      border-left: 6px solid #ff99bb;
+      margin: 1.2rem 0;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    /* MUSIC PLAYER SECTION */
+    .music-player-section {
+      background: linear-gradient(145deg, #ffe2ee, #ffd5e2);
+      border-radius: 40px 12px 40px 12px;
+      padding: 1rem 1.2rem;
+      margin: 1rem 0 0.5rem 0;
+      border: 1px solid #ffb7cc;
+    }
+
+    .song-title {
+      font-weight: 700;
+      color: #a53860;
+      font-size: 1rem;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .play-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: white;
+      border: 2px solid #ff6799;
+      color: #ff6799;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 10px rgba(255, 100, 150, 0.3);
+    }
+
+    .play-btn:hover {
+      background: #ff6799;
+      color: white;
+      transform: scale(1.05);
+    }
+
+    .play-btn.playing {
+      background: #ff6799;
+      color: white;
+    }
+
+    .progress-bar-container {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 20px;
+      cursor: pointer;
+      position: relative;
+      border: 1px solid #ffa5bc;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff4d7a, #ff3366);
+      border-radius: 20px;
+      transition: width 0.1s linear;
+    }
+
+    .time-display {
+      font-size: 0.8rem;
+      color: #a53860;
+      font-weight: 600;
+      min-width: 45px;
+    }
+
+    .volume-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .volume-slider {
+      width: 100px;
+      height: 5px;
+      accent-color: #ff6799;
+    }
+
+    .no-song {
+      color: #a75676;
+      font-style: italic;
+      padding: 0.8rem;
+      background: #fff2f5;
+      border-radius: 30px;
+      text-align: center;
+    }
+
+    footer {
+      font-size: 1rem;
+      color: #a75676;
+      text-align: center;
+      margin-top: 3rem;
+      background: rgba(255, 240, 245, 0.5);
+      backdrop-filter: blur(2px);
+      padding: 0.5rem 1.8rem;
+      border-radius: 40px;
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HUJAN HATI -->
+<div class="rain-container" id="rainContainer"></div>
+
+<!-- KONTEN UTAMA -->
+<div class="container py-4 content-wrapper">
+  <div class="d-flex flex-column align-items-center text-center">
+    <div class="d-flex align-items-center gap-3">
+      <span class="heart-float">❤️</span>
+      <h1 class="elegant-title">176 Surat Cinta</h1>
+      <span class="heart-float">❤️</span>
+    </div>
+    
+    <div class="poetic-sub">
+      <i class="bi bi-chat-quote-fill"></i>  setetes rindu, sejuta hati yang jatuh  <i class="bi bi-chat-quote-fill"></i>
+    </div>
+    <p class="text-muted mt-3 fst-italic">✨  klik kartu, dengarkan lagu dari hati  ✨</p>
+  </div>
+
+  <!-- card grid container -->
+  <div class="row g-4 mt-4" id="container"></div>
+
+  <footer class="mt-5">
+    <i class="bi bi-suit-heart-fill text-danger me-1"></i>  dengan lagu-lagu dari folder hati  <i class="bi bi-suit-heart-fill text-danger ms-1"></i>
+  </footer>
+</div>
+
+<!-- POPUP MODAL dengan MUSIC PLAYER -->
+<div class="popup-modal" id="popupModal" onclick="if(event.target===this) closePopup()">
+  <div class="popup-card" id="popupContent">
+    <span class="popup-close" onclick="closePopup()">&times;</span>
+    
+    <div class="mb-3">
+      <span class="popup-to" id="popupTo">seseorang</span>
+    </div>
+    <div class="popup-from mb-2" id="popupFrom">dari -</div>
+    <div class="popup-message" id="popupMessage">💬 ...</div>
+    
+    <!-- MUSIC PLAYER SECTION -->
+    <div class="music-player-section" id="musicPlayerSection">
+      <div class="song-title" id="nowPlayingSong">🎵 Tidak ada lagu</div>
+      
+      <!-- Audio element tersembunyi -->
+      <audio id="audioPlayer" preload="metadata"></audio>
+      
+      <div class="audio-controls">
+        <div class="play-btn" id="playPauseBtn" onclick="togglePlay()">
+          <i class="bi bi-play-fill" id="playIcon"></i>
+        </div>
+        
+        <div class="progress-bar-container" id="progressBar" onclick="seekAudio(event)">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <span class="time-display" id="timeDisplay">0:00</span>
+      </div>
+      
+      <div class="volume-control">
+        <i class="bi bi-volume-up-fill" style="color:#a53860;"></i>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.1" value="0.7">
+      </div>
+    </div>
+    
+    <div class="text-end mt-2">
+      <i class="bi bi-suit-heart-fill text-danger fs-4"></i>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ========== HUJAN HATI ==========
+  function createRain() {
+    const rainContainer = document.getElementById('rainContainer');
+    const jumlahHati = 45;
+    for (let i = 0; i < jumlahHati; i++) {
+      const heart = document.createElement('div');
+      heart.classList.add('heart-rain');
+      const symbols = ['❤️', '🧡', '💖', '💗', '💘', '💝', '🌸'];
+      heart.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.top = -20 + Math.random() * 10 + 'vh';
+      const size = 0.8 + Math.random() * 1.4;
+      heart.style.fontSize = size + 'rem';
+      const duration = 6 + Math.random() * 12;
+      heart.style.animationDuration = duration + 's';
+      heart.style.animationDelay = Math.random() * 8 + 's';
+      heart.style.opacity = 0.2 + Math.random() * 0.4;
+      rainContainer.appendChild(heart);
+    }
+  }
+  createRain();
+
+  // ========== DATABASE LAGU (sesuai folder screenshot) ==========
+  const songDatabase = {
+    // Format: "judul lagu asli" : "nama file"
+    "Juicy Lucy - Lampu Kuning": "Juicy Luicy - Lampu Kuning Official Lyric Video.mp3",
+    "keyshia cole": "Keyshia Cole - Love (Official Music Video).mp3", 
+    "Joyride - Cortis": "CCORTIS 코르티스 'JoyRide' Official MV.mp3",
+    "Ini Abadi - Perunggu": "Perunggu - Ini Abadi.mp3",
+    "reality club": "Reality Club - Anything You Want Official...mp3",
+    "Who Knows - Daniel Caesar": "Daniel Caesar - Who Knows Lyrics.mp3",
+    "lush life": "Lush Life (Official Video).mp3", 
+    "Paint My Love - MLTR": "Paint My Love - Michael Learn To Rock Lirik video dan terjemahan.mp3",
+    "Cincin - Hindia": "India - Cincin Official Lyric Video.mp3",
+    "last night on eart - green day": "[Sub Thai] Last Night on Earth - Green D....mp3",
+    "Someone i'll wait - Mhhiirr": "Someone i'll wait.mp3",
+    "Everything is Romantic": "Everything is Romantic (Official Audio).mp3",
+    "Satu-satunya - HIVI": "Satu-satunya - HIVI!.mp3",
+    "hindia- everything u are": "Hindia - Everything You Are.mp3",
+    "Firasat - Marcell": "Firasat - Marcell.mp3",
+    "Justin Bieber - Favorite Girl": "Justin Bieber - Favorite Girl.mp3",
+    "Wave to Earth": "Wave to Earth - Seasons.mp3",
+    // Default fallback
+    "default": "love-story.mp3"
+  };
+
+  // Fungsi untuk mendapatkan path file lagu (asumsi folder "lagu/" di root)
+  function getSongPath(songTitle) {
+    if (!songTitle || songTitle === '-' || songTitle === 'tidak ada lagu') return null;
+    
+    // Cari di database
+    for (let key in songDatabase) {
+      if (songTitle.toLowerCase().includes(key.toLowerCase()) || 
+          key.toLowerCase().includes(songTitle.toLowerCase())) {
+        return 'lagu/' + songDatabase[key];
+      }
+    }
+    // Fallback: gunakan default
+    return 'lagu/' + (songDatabase[songTitle] || songDatabase.default);
+  }
+
+  // ========== DATA SURAT (176) ==========
+  const allConfessions = [
+    {from:"-",to:"Deki",message:"Hari ini gimana kabarnya, love you",song:"-"},
+    {from:"Ur Love",to:"Mumtaz",message:"Aku lebih suka Mumtaz yang berotot dan kuat",song:"-"},
+    {from:"From. R",to:"Mumtaz",message:"Thx ya Mum udh ngajak ngegym<br>@h1_K4RU u are so attractive hehehe...",song:"-"},
+    {from:"-",to:"-",message:"Dear Chopin,I miss you gng<br>please comeback",song:"-"},
+    {from:"@efrenazrielle, @vincent_caprio",to:"Dear my friend",message:"semoga next valentine kita ketemu lagi ya<3",song:"Juicy Lucy - Lampu Kuning"},
+    {from:"From I Daffa PW K23",to:"-",message:"Aku gamon waktu kita pacaran ❤<br>Aku sayang kamu bgt muachh I love you",song:"-"},
+    {from:"Franz Lizt",to:"-",message:"I Like You Since 1800s<br>PLEASE BE MY VALENTINE I'M \"DESPERATELY\" SINGLE :3",song:"-"},
+    {from:"-",to:"All people",message:"Semoga Apa yang di DOA kan akan Terkabul",song:"-"},
+    {from:"-",to:"-",message:"其实我一直都 喜欢你。<br>Ni ai wo ❤",song:"-"},
+    {from:"-",to:"@paarc123",message:"kamu ganteng banget sih boleh dong kenalan",song:"-"},
+    {from:"AE Dalvintino (@dalvintiino)",to:"-",message:"Happy Valentine Day !",song:"-"},
+    {from:"-",to:"@andrewsndrr",message:"hi, ketemu lagi diucapan thn kedua. Dulu aku dapet confession terbaik krn nulis buat kamu^u^<br>Thank you masih sama aku dari kmrn, skrg, dan seterusnya.<br>Jangan cape bilang i love you & temenin makan cake arthur dll.<br>yay i love you my sayang aku gueh banget!❤ happy valentine love!",song:"keyshia cole"},
+    {from:"Dalvin PWK 23",to:"Fiona",message:"Hai Fiona.... kita sudah bersama dari SMT 1. Perasaan ini sudah ku pendam dari awal bertemu... ❤",song:"-"},
+    {from:"-",to:"Kak Fidel Tim Marketing",message:"SEMANGAT TERUS YA KERJANYA!!!",song:"-"},
+    {from:"-",to:"Gerald Marketing",message:"SEMANGAT YA!!! KERJANYA KAKAK GANTENG",song:"-"},
+    {from:"-",to:"ness",message:"happy valentine nes! jangan lupa bawa makanan yang banyak",song:"Hamster sad"},
+    {from:"-",to:"Engelly, Chiara, Azalia, Vimala, & Janice",message:"Thank u being me friend. Kalian udah baik banget dan seru-seruan bersama aku. Seneng deh punya temen kayak kalian",song:"-"},
+    {from:"Nanda",to:"Marbot (Vanes, Munaa, Shanda, Darren)",message:"hi marbot. makasih ya mbubku karna kalian aku jadi seneng terus!!! love you guys!",song:"-"},
+    {from:"xxx",to:"R bm",message:"Semangat kuliahnya❤",song:"-"},
+    {from:"-",to:"@Cugeng15",message:"I Love u kucingku di Rumah",song:"-"},
+    {from:"Biby Munaa",to:"-",message:"Valentine's day traces back to Saint Valentine... You mean so much to me, okay? Love you sm❤",song:"-"},
+    {from:"-",to:"Pal Sriadi",message:"Kita usahakan rumah itu",song:"-"},
+    {from:"-",to:"Teksip '25",message:"Jujur ya sejauh ini, lu cewe di pradita yang paling cantik yang pernah gua liat...",song:"-"},
+    {from:"Fathur",to:"HIMSI",message:"Lu tuh keren banget di organisasi, bisa handle banyak hal.",song:"-"},
+    {from:"-",to:"Revan",message:"Nafas jan boros2",song:"-"},
+    {from:"-",to:"all people",message:"Love you All",song:"-"},
+    {from:"R-A",to:"@uraykrl",message:"I will always love u today, tomorrow n forever",song:"-"},
+    {from:"secret admirer",to:"Fathir PWK 25",message:"I ❤ u so much",song:"-"},
+    {from:"-",to:"Rijal",message:"I lop yu",song:"-"},
+    {from:"XOXO,MAMI DI'24",to:"-",message:"Happy Valentines DI'24 ❤",song:"-"},
+    {from:"Kent '25",to:"-",message:"Makasih udah mau menemani aku sampai hari ini. Aku bakal bikin kamu happy forever.",song:"-"},
+    {from:"-",to:"@meowznyangi",message:"be happy gurl",song:"-"},
+    {from:"K Aril AKN 25",to:"-",message:"Hi, kamu yang pas itu maen futsal di PKKMB ya? Aku mau kenalan dong hehe",song:"-"},
+    {from:"Secret Admirer",to:"Alya Akn 25",message:"Have you ever listened 'Take a chance with me' by NIKI. That song reminds me of you",song:"-"},
+    {from:"-",to:"@himsi_pradita",message:"Hi member himsi, jangan capek buat nyumbang ide ya all",song:"Joyride - Cortis"},
+    {from:"J❤",to:"Ariel Akn 25",message:"Are you always this distracting? You made my heart beat faster",song:"-"},
+    {from:"Lovey Dovey",to:"Anak BM 25",message:"Lopyu banyak banyak, semoga kita lulus tepat waktu dan bareng terus yaa",song:"-"},
+    {from:"-",to:"@daffaannanda",message:"Happy Valentine",song:"Ini Abadi - Perunggu"},
+    {from:"-",to:"Kak Gerald Pesakhim",message:"Sebenernya gua udah suka dari lama sama lo kak, cuma gua tau lo udah punya cewek.",song:"-"},
+    {from:"-",to:"@itsyr.dibalik",message:"Jgn lupa minum ya sayang",song:"-"},
+    {from:"-",to:"@_angelicakam_",message:"ijin... Mau Pantun!?!<br>Eh... gajadi deh... Hehehe<br>Soalnya belum pantun pun... kamu udah cakep AHAY.....",song:"-"},
+    {from:"-",to:"all people",message:"Happy valentine der! Silliest of them all",song:"-"},
+    {from:"Kel. SI",to:"@himsi_pradita",message:"Happy Valentine to Admin HIMSI ❤",song:"-"},
+    {from:"-",to:"-",message:"Halo pemilik 'STOOL' Into You di GF deket Lift. Hope we have a chance to meet one day ya! Happy valentine's",song:"-"},
+    {from:"C",to:"@daffaiskandar03",message:"Happy Valentine Day !",song:"-"},
+    {from:"DKV 25-A",to:"@w_rilll",message:"P, udah punya cewe blom?",song:"-"},
+    {from:"Someone",to:"James Edison IT 24",message:"Dear,<br>Never once in a day i live without thinking about you, you are the one who give me the power. I think they call this love \"When all i dream of is your eyes\"",song:"-"},
+    {from:"Anon SI 23",to:"-",message:"SEMOGA SI 23 SEMUA DAPAT MAGANG!!! 24&25 JG YA NANTI",song:"-"},
+    {from:"John",to:"-",message:"Percuma confess kalo bukan gua yang dipilih, malah milih temen gua ANJ!!!",song:"-"},
+    {from:"-",to:"Angel ❤Farrel SI 25",message:"-",song:"-"},
+    {from:"Y",to:"Ariel Akn :)",message:"Hi, Boleh kenalan gaaa",song:"-"},
+    {from:"-",to:"Kak Othello",message:"Hiii!! Happy Valentine's Day ya kak. Jujur Aku malu tapi aku harus mengatakan yang sejujurnya. Aku sayang sama kakak. Semoga Kakak tau Aku siapa yaa ❤",song:"-"},
+    {from:"-",to:"All",message:"Jangan lupa sholat dan puasa",song:"-"},
+    {from:"Mumtaz",to:"All of my Friends",message:"Makasih Sob!",song:"-"},
+    {from:"Daffa",to:"-",message:"Hai cewe-cewe Pradita main yuk!!!",song:"-"},
+    {from:"Inisial Q",to:"-",message:"Sayang, aku sebenarnya tidak mau kita berpisah, tetapi aku berharap anniversary kita ke-2 kita semakin lenggang",song:"-"},
+    {from:"-",to:"SI 24",message:"Happy Valentine Si24!! Sybau",song:"-"},
+    {from:"DD",to:"Darell Akn 25",message:"Hallo Kembar sayang, kamu ganteng deh",song:"-"},
+    {from:"E, V",to:"-",message:"Valentine yang berkesan tapi kamu tidak ada",song:"-"},
+    {from:"inisial Y",to:"-",message:"ni hao, maaf aku gak bisa ngomong perasaan ku, tapi kamu itu selalu ada dipikiranku, susah banget, jadi lewat surat ini, i love you",song:"-"},
+    {from:"-",to:"si.cipipi",message:"Hallo semuanya, semangat menghadapi semester yang ganas :)<br>p.s: semoga IoT nya jadi semua",song:"-"},
+    {from:"Farrel",to:"-",message:"ILY 3000, my Youtuber and my swinger",song:"-"},
+    {from:"Farrel SI 25 A.K.A Koncet",to:"-",message:"Jadi sebenernya gua lu ituh baik banget, pengen main bareng. Happy Valentine!",song:"-"},
+    {from:"-",to:"@zeeasadel",message:"Dear My Luv, Lop yu sekebon❤",song:"-"},
+    {from:"HNL",to:"-",message:"Happy Valentine Ya!!! <3",song:"-"},
+    {from:"L R",to:"-",message:"Hai, R! (My mbutt)<br>Sehat-sehat yaa di cirebon<br>ilysm ❤<br>Happy Valentine Love! ^__^",song:"-"},
+    {from:"Ganyu 123",to:"Bensin Impek",message:"Thanks dah mau bantu world bosses. Mari kita lanjutkan ekspedisi Genshin. Happy Val!",song:"-"},
+    {from:"wi wo",to:"-",message:"Minta sawit dong, aku mau 10 kebun, aku pemula👉👈",song:"-"},
+    {from:"-",to:"Kak Vanes",message:"Happy Valentine!!",song:"-"},
+    {from:"Lala",to:"-",message:"Dear, teman-teman \"Premium\" ku...<br>Semoga kita selalu berteman yaaa, walaupun nanti kita bakal pisah kelas. ☹<br>Kalau ada masalah, kita selesain bareng-bareng yap<br>I love u all...",song:"-"},
+    {from:"Tomasvoid",to:"Tina DKV 24",message:"Happy Valentine my dear, Tina :v",song:"-"},
+    {from:"-",to:"@diraraivan",message:"am i bothering you? am i bothering you?",song:"reality club"},
+    {from:"-",to:"@itsyr.dibalik",message:"Love you 🌱🌱",song:"-"},
+    {from:"-",to:"-",message:"Don't forget to love yourself",song:"-"},
+    {from:"-",to:"Sydney IT 25",message:"Dear, anak IT 25,<br>Firstly lu adalah anak cewek tercantik, diam2 gua suka memperhatikan lu dari jauh, tapi maaf, gua ga berani gerak lebih jauh padahal gua udah punya plan untuk valentine ini. Gua juga aslinya udah siapin coklat buat lu. Jadi kalo lu baca ini gua tanggal 18 Februari di Kantin jam 12.55 ya.",song:"-"},
+    {from:"Ay Rayesa",to:"Bimo Pasya TS 24",message:"baca wa^u^",song:"-"},
+    {from:"-",to:"@arshaq_fathir",message:"I have crush on you.... Tapi gue gaberani first move, semoga kapan-kapan kita bisa deket ya wkwk...",song:"Who Knows - Daniel Caesar"},
+    {from:"-",to:"-",message:"happy valentine shandul<br>PS: maw risol never back down never what",song:"-"},
+    {from:"-",to:"-",message:"happy valentine nut!!<br>ini saatnya kita go public",song:"lush life"},
+    {from:"-",to:"@Cortis",message:"Semangat comebacknya sayang2 ku! ❤",song:"-"},
+    {from:"Admin",to:"-",message:"Semangat Admin ❤",song:"-"},
+    {from:"-",to:"@jihanauliaaf",message:"Semangat terus kuliahnya yaa! Sehat dan bahagia selalu Jimeh! Mwah ❤",song:"Paint My Love - MLTR"},
+    {from:"Christabella",to:"Sasha",message:"Hi, aku suka bgt liat kamu di kantin, vibe-nya adem banget. Happy V-day!",song:"-"},
+    {from:"Adadeh",to:"Febrina",message:"Happy Valentine ya! Salam 67 kids 😄",song:"-"},
+    {from:"ur friend",to:"Abdul SI 24",message:"Hai, happy valentine ya! thank you for being a good friend to me 😁 143",song:"Cincin - Hindia"},
+    {from:"-",to:"SI 24",message:"Makasih SI '24",song:"-"},
+    {from:"V",to:"Chiara, Agel, Acher, Jaja, Kak Sal, dan semua teman2 terbaikku",message:"Makasih ya udh mau berteman denganku yg menggila setiap hari (gila bucin awokwok), tp aku seneng banget udh bisa ketemu kenalan kalian.<br>Happy Valentine Day <3 Yang belom punya pasangan semoga tahun depan uda ada pasangan buat valentine ya...",song:"-"},
+    {from:"-",to:"Ahmad Rifan",message:"Aku tsuka tsama kamu, imoets kamu tuh... Tsemoga kamu tsehat tselalu ya ❤❤❤❤❤❤❤❤❤❤",song:"-"},
+    {from:"Gregorius",to:"SI '25",message:"Jujur... Izin... 我爱你 HEHE =3 😙",song:"-"},
+    {from:"-",to:"@chancndga",message:"I always seem to forget how shuai you can be. 521 zui ai de baobei.",song:"last night on eart - green day"},
+    {from:"-",to:"@pny5_2",message:"Hope u will always be happy. Don't forget to take a rest, Hwaiting!!!",song:"-"},
+    {from:"-",to:"@anitaayeo",message:"Semangat ya... Kuliahnya n kehidupannya.",song:"-"},
+    {from:"anonymous",to:"Eiffel",message:"Semangat ngonten kak",song:"-"},
+    {from:"-",to:"Zaidan Fayyad Khair",message:"Dear Zaidan<br>Makasih ya, udah selalu ada buat aku❤, maaf kalo aku belum bisa menjadi apa yang kamu mau. Anjay... 😝<br>LOVE U ❤❤❤ Happy valentine",song:"-"},
+    {from:"-",to:"Seseorang Si24 Cowok",message:"Thank you for you, yang udah perhatian, banyak bantu gue. I know we'll never be together but, just being friends it's enough.",song:"Someone i'll wait - Mhhiirr"},
+    {from:"Biby Munaa",to:"Biby",message:"Happy Valentine! (ketinggalan)",song:"-"},
+    {from:"dutt",to:"-",message:"I ❤ U dutt forever :3",song:"-"},
+    {from:"-",to:"@itsyr.dibalik",message:"hey imut jgn lupa bobo siang ya!!",song:"-"},
+    {from:"M",to:"Annisa DKV",message:"Salam kompak dan bahagia terus ya.<br>with love M.",song:"-"},
+    {from:"-",to:"Firna",message:"Firna lucu/gemas mau ga sama aku?",song:"-"},
+    {from:"-",to:"@chikaaldrss_",message:"Semangat sayang ❤",song:"-"},
+    {from:"Anonym",to:"Eiffel Putri Clarissa",message:"Semoga cita-cita kamu nikah muda tercapai ya sama aku 😁",song:"-"},
+    {from:"your gf❤",to:"my mine gweh",message:"i hope this year will be a better year❤ and i love you so much",song:"-"},
+    {from:"Jacob",to:"DKV 2025",message:"Aku mau bakso yang kamu janjiin",song:"-"},
+    {from:"Someone",to:"Azza Si23",message:"Kayanya aku harus protes deh.. Soalnya kamu bikin aku senyum sendiri tiap hari. Semangat terus ya!",song:"-"},
+    {from:"-",to:"@keishaamd",message:"Semangat ya Caca.... kuliahnya, fokus juga dikelas ya.",song:"-"},
+    {from:"Upi (Oktavian)",to:"-",message:"Semangat brok, aku tau semester 4 ini berat cukup dilan aja.",song:"-"},
+    {from:"-",to:"@ghzli_21",message:"Semangat terus, katanya mau beli porsche 5 tahun ini😁",song:"-"},
+    {from:"--",to:"-",message:"happy valentine ya semua semoga yang jomblo/single cepet dpt pacar yang pacaran langgeng langgeng",song:"-"},
+    {from:"--",to:"@rafaaugusta",message:"Love August",song:"-"},
+    {from:"-",to:"Gibi BEM 24 kelas A",message:"hehe ganteng banget! mau kenalan tapi malu:(<br>Semangat kuliahnya! Semoga banyak hal baik yang menyertaimu",song:"-"},
+    {from:"-",to:"Jonathan DKV 25",message:"Sekarang sombong, lupa ya sama aku?? Happy Val Fineshyt",song:"-"},
+    {from:"K",to:"-",message:"Maaf ya aku belum bisa jawab perasaan kamu :( <br>Tapi sebisa mungkin di hari sabtu nanti aku beri jawaban kalau aku mampu :)",song:"-"},
+    {from:"Wilmaya Firmandatiyas",to:"-",message:"Happy Valentine! Semoga setiap hari menjadi hari kasih sayang buat kamu ❤",song:"Senja Teduh Pelita - Maliq & d'essentials"},
+    {from:"Nick",to:"-",message:"Love you partner🥕",song:"-"},
+    {from:"-",to:"-",message:"I love my boyfriend but he's so far:(",song:"-"},
+    {from:"S",to:"Yujin",message:"Always smile & be HAPPY!<br>Surrounded by many good things!!!",song:"-"},
+    {from:"M",to:"@harsawth",message:"tetap bersama ku ya!<br>With Love, M",song:"-"},
+    {from:"Teman Cinamu",to:"Brian SI 24",message:"Dari salah satu teman cinamu, kamu keren banget si, Luv u ❤",song:"-"},
+    {from:"-",to:"@chiefrmaa",message:"ngeliat kamu lucu banget❤ suka deh. Mau kenalan boleh ga ya?",song:"-"},
+    {from:"Ka",to:"Yunus BM 23",message:"Semangat Ka, jangan sedih ya",song:"-"},
+    {from:"-",to:"@shrn_shane",message:"Renren, ekhem semoga happy selalu yaw! lopyuu❤",song:"-"},
+    {from:"-",to:"-",message:"Untuk dia yang gak disini, Rindu ini memakan jiwa...<br>Kehilanganmu adalah hal terberat bagiku...",song:"-"},
+    {from:"-",to:"@onyour_all",message:"six seven 😁",song:"-"},
+    {from:"Tata Wilma (@hywilmmfs)",to:"-",message:"It's been a year since i know you, thank you for being here with me<br>Im glad that i met you, and im still Love you ❤ I've always loved you",song:"-"},
+    {from:"-",to:"@Samuel_00010",message:"Semangat sam kuliahnyaa, kamu pasti bisa sam, jangan patah semangat yaa..",song:"-"},
+    {from:"-",to:"@Bryan_Sebastian17",message:"ini surat confessionku yg keberapa y<br>Ke taman bawa gitar, Petik senar pelan-pelan<br>Kalau kamu lagi sadar, Sadar ga sih aku suka diam-diam?",song:"Everything is Romantic"},
+    {from:"E",to:"Salsa DKV",message:"Kamu keren banget. Be a blast designer ya",song:"-"},
+    {from:"-",to:"@chikaaldrss_",message:"Tebak acu siapa :O. Kuku chiai bagus \" suka :), Muwah lop u, sayang aku terus ya :)",song:"-"},
+    {from:"Aku Alienmu ❤",to:"Alya Jasmin BM '25",message:"Aku suka sama kamu dari pas PKKMB, kamu cantik, baik",song:"-"},
+    {from:"K.C",to:"aldryyc",message:"Jangan lupa solat ya ganteng 😁",song:"-"},
+    {from:"-",to:"@ferinnylii",message:"ily❤",song:"-"},
+    {from:"-",to:"@gaabriellapaulita",message:"Ka gabss, semoga kamu happy selalu ya!! Makaci dah nemenin aku dari PKKMB sampe sekarang! Lopyu so much ❤",song:"Satu-satunya - HIVI"},
+    {from:"-",to:"@stellaneyy",message:"Semangat Kuliahnya, plis jan sombong-sombong kalo ketemu.",song:"-"},
+    {from:"-",to:"@lusiana.manik3207",message:"Febwiii, semoga kamu bahagia selalu ya.... Pola makannya harus lebih teratur lagi! Jangan mie teross! Lopyu sekebon ❤",song:"-"},
+    {from:"-",to:"@okta.luthfi",message:"Kelak kamu akan menjadi laki-laki yang sukses, Aamiin!😊",song:"hindia- everything u are"},
+    {from:"evelin.cornelia.",to:"-",message:"Kaka keren banget Ka",song:"-"},
+    {from:"-",to:"@ronaldo.chrx718",message:"Semangat kuliah n main bolanya ya... GBU ☺",song:"-"},
+    {from:"-",to:"@em.ny_",message:"Kamu cantik banget, Happy Vals day ya cantik",song:"-"},
+    {from:"-",to:"-",message:"makasih udah selalu baik dan perhatian dan juga sayang...<br>I LOVE U",song:"-"},
+    {from:"Fikri",to:"-",message:"\"Cepat pulang, cepat kembali jangan pergi lagi\"",song:"Firasat - Marcell"},
+    {from:"A",to:"My Lovely Gitaris Ever",message:"Buat kamu yang jadi luka sekaligus obat, aku harap valentine tahun ini kita bisa jadi lebih baik tanpa harus balik 😁 Semangat bandnya!!",song:"-"},
+    {from:"-",to:"@gaabriellapaulita, @sharonshane, and @wilmayafirm",message:"Thank you for the happiest memories in this campus guys!! I hope we always be best friends for ever.",song:"Justin Bieber - Favorite Girl"},
+    {from:"-",to:"@mellicach_",message:"Haii ! Happy Valentines Day❤",song:"-"},
+    {from:"-",to:"@william_iso23",message:"Terima kasih buat kalian yang selalu ada dan support gw selama kuliah dan organisasi really grateful ❤ - Btw still single feel free to DM IG wkwkwk",song:"-"},
+    {from:"-",to:"@veyakk",message:"hey upset duck, makan uuuu",song:"-"},
+    {from:"-",to:"@roony.rda",message:"Belajar yang rajin ya koo, Jangan lupa sama tugas-tugasnya ☺",song:"-"},
+    {from:"-",to:"Sharon Sheilla SI 24",message:"Happy valentine beb! langgeng ya sama baobei",song:"-"},
+    {from:"-",to:"@chikaaldrss_",message:"Semangat ya chika kuliah nya, kerjanya, dll yang sedang kamu lakukan, GODBLESS You!!!",song:"-"},
+    {from:"D",to:"@dianathres",message:"Aku sebenernya udah lama suka sama kamu",song:"-"},
+    {from:"-",to:"@yunusawh",message:"Semangat semester 6 nya!!",song:"-"},
+    {from:"-",to:"@nadjafeyyy",message:"Hi bebe makasih ya udah selalu sabar, selalu sayang sama aku, makasih udah sayang sama aku... I love you... ❤",song:"-"},
+    {from:"-",to:"@nadineaureliaaaa",message:"Semoga taun ini bisa nonton konser pacar kita ya",song:"-"},
+    {from:"-",to:"-",message:"Pantun dulu.....<br>Hari valentine bukan hanya tentang coklat dan bunga, tapi tentang relasi yang terstruktur dan terjaga<br>Anak SI tahu caranya membangun relasi koneksi tanpa kehilangan satu cinta ❤",song:"-"},
+    {from:"-",to:"@axel_zakhwan",message:"jangan lupa pakai sunscreennya ya essell...",song:"-"},
+    {from:"tmn_kls",to:"@meeutie",message:"aku suka banget sama story tiktok kamu❤",song:"-"},
+    {from:"-",to:"@pelirelia",message:"Kak aku pens bgt sm kakak",song:"-"},
+    {from:"-",to:"@chelsyenk",message:"Hai Celsye 😁 Kamu imut bangett!! Smoga dapet pacar yg greenflag yaa",song:"-"},
+    {from:"-",to:"@2posterboyy",message:"hi, just know i'll be here for you ya! life will get easier kok :D ily, goodluck with your job search! :3",song:"-"},
+    {from:"-",to:"Anak hima manajement UPJ",message:"Semangat kuliahnya Love",song:"Wave to Earth"},
+    {from:"-",to:"Rasya",message:"Rapyu",song:"-"},
+    {from:"-",to:"-",message:"Dari pertama kali gua ngeliat sosok lu, gua merasakan sesuatu yang special dari lu. Maafin gua kalau suka menjauh pada saat kita deket. I will always choose you",song:"-"},
+    {from:"CaCiCu (Cina Cantik Lucu)",to:"@iiiiwuuun @bengbeng.dingin @quellzzy @floriedinaaa",message:"Semoga tetep sahabatan ya kita harus wisudah abreng dan keliling terus, kalo pas kuliah keliling GS nanti keliling dunia aja. Makasih ya udah mau jadi circle yang solid dna tempat deeptalk, main, nugas, everything. MWAH Thank you for being the cold but most warm one.",song:"-"},
+    {from:"-",to:"@naw_dza",message:"Semangat kuliah di pradita-nya!! Jangan lupa rapat HIMMA tiap rabu ! Terima kasih telah menemaniku di HIMMA! >_<",song:"-"},
+    {from:"-",to:"@jshimmanuel_",message:"Hallo ka, Happy Valentine ya ka 😁",song:"-"},
+    {from:"-",to:"-",message:"makasi udah selalu nemenin selama ini banyak hal baru yang dateng ke aku selama bareng kamu. Semoga kita bisa bareng terus",song:"-"},
+    {from:"-",to:"vanesya",message:"makasih vanes❤",song:"-"},
+    {from:"-",to:"@veyaa14_",message:"Happy Valentines day Veraa❤ Semoga kamu cepet punya pacar, jangan phpin anak UMN",song:"-"},
+    {from:"-",to:"@onyourall",message:"happy valentines day Allegra❤ Jangan lupa puasa full ya!!! Semangat puasanya❤",song:"-"},
+    {from:"-",to:"@laurensiuschristo",message:"Semangat kuliahnya koko!!",song:"-"},
+    {from:"Fisko",to:"-",message:"Lu sombong bgt, jgn gitu dong",song:"-"},
+    {from:"-",to:"@ferinnylii",message:"Happy valentine! Semoga bahagia selalu❤",song:"-"},
+    {from:"-",to:"@ekawiriady",message:"Happy Valentines day Eka ❤ Semoga keluarga bahagia yang kamu mau terwujud! Semoga kamu cepet nikah!",song:"-"},
+    {from:"Someone that i hope could be mine",to:"-",message:"Haii, semoga kamu denger pesan ini, kalo gak nyampe juga gapapa, aku simpen sendiri aja. Dari awal kita ketemu aku ngerasa feel yang beda dari biasanya, aku ngerasa nyaman. I love how you talk, how you laugh, your personality, dan masih banyak banget. Aku masih coba kejar sampe sekarang, kasih effort lebih because all that i want is you \"only you\" tapi kita gak tau masa depan seperti apa, i hope you could be mine, Amen.",song:"-"},
+  ];
+
+  // Render cards
+  const container = document.getElementById('container');
+  allConfessions.forEach((item, index) => {
+    const toText = item.to === '-' ? '🫧 (tanpa nama)' : item.to;
+    const fromText = item.from === '-' ? 'anonim' : item.from;
+    const songText = item.song === '-' ? '🎵 tanpa lagu' : `🎵 ${item.song}`;
+    const messagePreview = item.message.length > 60 ? item.message.substring(0,70)+'…' : item.message;
+
+    const card = document.createElement('div');
+    card.className = 'col-md-6 col-lg-4';
+    card.innerHTML = `
+      <div class="card valentine-card h-100 p-3" data-index="${index}">
+        <div class="card-header-custom">
+          <span class="badge-from"><i class="bi bi-envelope-heart me-1"></i>${fromText}</span>
+          <span class="song-icon"><i class="bi bi-music-note"></i></span>
+        </div>
+        <h6 class="mt-2 fw-bold" style="color:#92244b;">💌 untuk ${toText}</h6>
+        <div class="message-preview">“ ${messagePreview} ”</div>
+        <hr class="my-2 opacity-25">
+        <div class="d-flex justify-content-between align-items-center mt-1 small text-secondary">
+          <span><i class="bi bi-suit-heart-fill text-danger me-1"></i> klik lihat & dengar</span>
+          <span class="fst-italic">${songText}</span>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  // ========== MUSIC PLAYER LOGIC ==========
+  const modal = document.getElementById('popupModal');
+  const popupTo = document.getElementById('popupTo');
+  const popupFrom = document.getElementById('popupFrom');
+  const popupMessage = document.getElementById('popupMessage');
+  const nowPlayingSong = document.getElementById('nowPlayingSong');
+  const audioPlayer = document.getElementById('audioPlayer');
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const playIcon = document.getElementById('playIcon');
+  const progressFill = document.getElementById('progressFill');
+  const timeDisplay = document.getElementById('timeDisplay');
+  const progressBar = document.getElementById('progressBar');
+  const volumeSlider = document.getElementById('volumeSlider');
+  
+  let currentSongPath = null;
+  let isPlaying = false;
+
+  // Update time display
+  audioPlayer.addEventListener('timeupdate', () => {
+    if (audioPlayer.duration) {
+      const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+      progressFill.style.width = progress + '%';
+      
+      const minutes = Math.floor(audioPlayer.currentTime / 60);
+      const seconds = Math.floor(audioPlayer.currentTime % 60);
+      timeDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+  });
+
+  audioPlayer.addEventListener('loadedmetadata', () => {
+    const minutes = Math.floor(audioPlayer.duration / 60);
+    const seconds = Math.floor(audioPlayer.duration % 60);
+    timeDisplay.textContent = `0:00 / ${minutes}:${seconds.toString().padStart(2, '0')}`;
+  });
+
+  audioPlayer.addEventListener('ended', () => {
+    isPlaying = false;
+    playIcon.className = 'bi bi-play-fill';
+    playPauseBtn.classList.remove('playing');
+  });
+
+  window.togglePlay = () => {
+    if (!audioPlayer.src) {
+      alert('Tidak ada lagu untuk diputar');
+      return;
+    }
+    
+    if (isPlaying) {
+      audioPlayer.pause();
+      playIcon.className = 'bi bi-play-fill';
+      playPauseBtn.classList.remove('playing');
+    } else {
+      audioPlayer.play();
+      playIcon.className = 'bi bi-pause-fill';
+      playPauseBtn.classList.add('playing');
+    }
+    isPlaying = !isPlaying;
+  };
+
+  window.seekAudio = (e) => {
+    if (!audioPlayer.duration) return;
+    const rect = progressBar.getBoundingClientRect();
+    const pos = (e.clientX - rect.left) / rect.width;
+    audioPlayer.currentTime = pos * audioPlayer.duration;
+  };
+
+  volumeSlider.addEventListener('input', (e) => {
+    audioPlayer.volume = e.target.value;
+  });
+
+  // Open popup function
+  window.openPopup = (index) => {
+    const item = allConfessions[index];
+    if (!item) return;
+
+    popupTo.innerText = item.to === '-' ? 'seseorang' : item.to;
+    popupFrom.innerText = `dari ${item.from === '-' ? 'anonim' : item.from}`;
+    popupMessage.innerHTML = item.message.replace(/\n/g, '<br>') || '<span class="empty-note">(pesan kosong)</span>';
+    
+    // Handle song
+    const songTitle = item.song && item.song !== '-' ? item.song : null;
+    if (songTitle) {
+      nowPlayingSong.innerText = `🎵 ${songTitle}`;
+      const songPath = getSongPath(songTitle);
+      if (songPath) {
+        audioPlayer.src = songPath;
+        audioPlayer.load();
+        currentSongPath = songPath;
+        // Auto-play?
+        audioPlayer.play().then(() => {
+          isPlaying = true;
+          playIcon.className = 'bi bi-pause-fill';
+          playPauseBtn.classList.add('playing');
+        }).catch(e => console.log('Auto-play blocked:', e));
+      } else {
+        nowPlayingSong.innerText = `🎵 ${songTitle} (file tidak ditemukan)`;
+      }
+    } else {
+      nowPlayingSong.innerText = '🎵 Tidak ada lagu';
+      audioPlayer.removeAttribute('src');
+      currentSongPath = null;
+      isPlaying = false;
+      playIcon.className = 'bi bi-play-fill';
+      playPauseBtn.classList.remove('playing');
+      progressFill.style.width = '0%';
+      timeDisplay.textContent = '0:00';
+    }
+
+    modal.style.display = 'flex';
+  };
+
+  window.closePopup = () => {
+    if (isPlaying) {
+      audioPlayer.pause();
+      isPlaying = false;
+      playIcon.className = 'bi bi-play-fill';
+      playPauseBtn.classList.remove('playing');
+    }
+    modal.style.display = 'none';
+  };
+
+  // Attach click event to cards
+  document.querySelectorAll('.valentine-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      const index = card.dataset.index;
+      if (index !== undefined) openPopup(parseInt(index));
+    });
+  });
+
+  window.onclick = (e) => {
+    if (e.target === modal) closePopup();
+  };
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
